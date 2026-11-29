@@ -714,31 +714,41 @@ text.join(['Ali', 'Veli', 'Can'])                // → 'Ali, Veli ve Can'
 text.phone('05321234567').stored     // → '+905321234567'
 text.phone('05321234567').display    // → '+90 (532) 123 45 67'
 text.phone('05321234567').kind       // → 'mobile'
+text.phone('444 12 34').stored       // → '+904441234'
+text.phone('444 12 34').display      // → '444 12 34'
+text.phone('+90 444 12 34').kind     // → 'special'
 text.whatsapp('05321234567')         // → 'https://wa.me/905321234567'
 text.email('  Info@X.CoM ').stored   // → 'info@x.com'
 text.website('https://www.example.com/').stored   // → 'example.com'
 text.websiteUrl('example.com')       // → 'https://example.com'
 text.name('  MEHMET   ali  ÖZ ').stored           // → 'Mehmet Ali Öz'
-text.company('xyz inşaat anonim şirketi').stored  // → 'Xyz İnş. A.Ş.'
+text.company('xyz inşaat anonim şirketi').stored  // → 'Xyz İnşaat Anonim Şirketi'
+text.company('ÖRNEK AMBALAJ SAN.VE TİC.LTD.ŞTİ').stored   // → 'Örnek Ambalaj San. ve Tic. Ltd. Şti.'
+text.company('DENEME GIDA SANAYI VE TICARET A.S.').stored // → 'Deneme Gıda Sanayi ve Ticaret A.Ş.'
 ```
+
+`company` (5.0.0) tam unvanı saklar: kelimeyi kısaltmaz, yalnız boşluğu, harf düzenini ve
+şirket ekinin yazımını (`A.Ş.`, `Ltd. Şti.`) düzeltir. Yazılmış kısaltma (`SAN.`, `TİC.`)
+korunur, açılmaz. `display` her zaman `stored` ile aynıdır. `444 XX XX` numarası 7 hanedir
+(fiilî uygulama); `text.whatsapp` onda boş döner, `mask.phone('444 12 34')` `'+90 4** ** 34'` verir.
 
 **Unvanı dar yere sığdırmak**
 
-`company` kayıt için tek yazıma çevirir. Gösterimde kısaltmak için `abbreviationSteps`
+`company` kayıt için tek yazıma çevirir (kısaltmaz). Gösterimde kısaltmak için `abbreviationSteps`
 kullanın: tam unvanı saklayın, yalnız dar yerde kısaltın. İşlev adımların listesini döner;
 ilk adım metnin kendisidir, her sonraki bir kural daha uygulanmış hâlidir. Sığan ilk adımı
 siz seçersiniz (genişlik ekrana ve yazı tipine bağlıdır).
 
 ```js
 text.abbreviationSteps('Manisa Büyükşehir Belediye Başkanlığı Park Müdürlüğü')   // → ['Manisa Büyükşehir Belediye Başkanlığı Park Müdürlüğü', 'Manisa BŞB Park Müdürlüğü', 'Manisa BŞB Park Md.']
-text.abbreviationSteps('TYC Grup Orman Ürünleri Limited Şirketi').pop()          // → 'TYC Grup Orman Ürünleri Ltd.Şti.'
+text.abbreviationSteps('TYC Grup Orman Ürünleri Limited Şirketi').pop()          // → 'TYC Grup Orman Ürünleri Ltd. Şti.'
 text.abbreviationSteps('MANİSA BÜYÜKŞEHİR BELEDİYESİ MEZARLIKLAR DAİRESİ BAŞKANLIĞI').pop()   // → 'MANİSA BŞB MEZARLIKLAR DAİ. BŞK.'
 text.abbreviationSteps('Şubeler Birliği')                                          // → ['Şubeler Birliği']
 text.abbreviationSteps('İstanbul Büyükşehir Belediyesi Fen İşleri', { extra: [['İstanbul Büyükşehir Belediyesi', 'İBB']] }).pop()   // → 'İBB Fen İşleri'
 ```
 
 Biçimler TDK Kısaltmalar Dizini'nden (`Bşk.`, `Md.`, `Gn.`, `Mah.`, `Cad.`, `Sok.`,
-`Bul.`); TDK'da olmayanlar yaygın kullanımdan (`BŞB`, `Bld.`, `Ltd.Şti.`, `A.Ş.`, `San.`).
+`Bul.`); TDK'da olmayanlar yaygın kullanımdan (`BŞB`, `Bld.`, `Ltd. Şti.`, `A.Ş.`, `San.`).
 Kuruma özgü kısaltmalar (`İBB`, `DSİ`) çekirdekte yoktur; `extra` ile siz verirsiniz.
 
 **Araç plakası**
@@ -753,7 +763,7 @@ text.plate('34yk').newRegistration   // → true
 
 İl kodu 01–81; Ç Ğ Ö Ş Ü ve Q W X reddedilir. `34 YK` sigorta sektöründe tescili
 yapılmamış araç için kullanılır; "plakası çıktı mı?" kararını metinden değil
-`newRegistration` bayrağından verin (eski adı `yeniKayit`; v4'te hâlâ var ama eskidi, bir sonraki ana sürümde kalkacak). Harf/rakam grupları yönetmelikte listelenmediği için
+`newRegistration` bayrağından verin (eski adı `yeniKayit` 5.0.0'da silindi). Harf/rakam grupları yönetmelikte listelenmediği için
 rakam grubu bilinçli olarak gevşektir.
 
 **Sayıyı yazıya çevirmek**

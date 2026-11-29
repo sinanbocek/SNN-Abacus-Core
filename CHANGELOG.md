@@ -4,6 +4,38 @@ Bu projedeki tüm önemli değişiklikler bu dosyada belgelenir.
 Format [Keep a Changelog](https://keepachangelog.com/tr/) temellidir;
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [Yayınlanmamış] — 5.0.0 adayı
+
+> Toplu MAJOR paketi (`AI-RULES §4.3`). Karar: [`GERI-BILDIRIM-KAYDI.md`](GERI-BILDIRIM-KAYDI.md) madde 46B
+> (TB-015), madde 52A/52C/52D/52E (talep #20) ve TB-013 adım 2 (madde 45). Sürüm başlığını Belge Müdürü koyar.
+> **Tüketici notu:** GHS-Panel `text.company(...).stored` değerini kullanıyor
+> (`src/infrastructure/documentReader/bankReceipt/fields.ts`, dekont adları): aşağıdaki
+> `company` değişikliklerinin hepsi onun gördüğü çıktıyı değiştirir.
+
+### Kırıcı değişiklikler
+
+| Madde | Çağrı | Eski | Yeni |
+|---|---|---|---|
+| 46B/1 | `company('abc sanayi ve ticaret limited şirketi').stored` | `Abc San. ve Tic. Ltd.Şti.` | `Abc Sanayi ve Ticaret Limited Şirketi` (tam unvan; kısa gösterim `text.abbreviationSteps(stored).pop()`) |
+| 46B/1 | `company('xyz inşaat anonim şirketi').stored` | `Xyz İnş. A.Ş.` | `Xyz İnşaat Anonim Şirketi` |
+| 46B/1 | `company(...).display` | kısaltılmış `stored` ile aynı | `stored` ile aynı, kısaltma yok |
+| 46B/2 | `company('Sanayi Mahallesi Muhtarlığı').stored` | `San. Mahallesi Muhtarlığı` | `Sanayi Mahallesi Muhtarlığı` (`Sanayi`/`Ticaret` yalnız unvan sonundaki ek dizisinde ele alınır) |
+| 46B/3 | `company('XYZ İNŞ.SAN.TİC.LTD.ŞTİ.').stored` | `Xyz İnş.san.tic.ltd.şti.` | `XYZ İnş. San. Tic. Ltd. Şti.` |
+| 46B/4 | `company('T.C. ÇEVRE VE ŞEHİRCİLİK BAKANLIĞI').stored` | `T.c. Çevre ve Şehircilik Bakanlığı` | `T.C. Çevre ve Şehircilik Bakanlığı` |
+| 46B/4 | `company('THY TEKNİK A.Ş.').stored` | `Thy Teknik A.Ş.` | `THY Teknik A.Ş.` (ünlüsüz büyük harf dizisi korunur; `ABC`, `KARTON` gibi ünlü içerenler kelime sayılır, `Abc`, `Karton`) |
+| 46B/5 | `title('tyc grup')` | `TYC Grup` | `Tyc Grup` (`TYC` listeden çıktı) |
+| 52A | `company('ÖRNEK AMBALAJ SAN.VE TİC.LTD.ŞTİ').stored` | `Örnek Ambalaj San.ve Tic.ltd.şti` | `Örnek Ambalaj San. ve Tic. Ltd. Şti.` |
+| 52A | `company('KUZEY OTOMOTİV TİC.A.Ş.').stored` | `Kuzey Otomotiv Tic.a.ş.` | `Kuzey Otomotiv Tic. A.Ş.` |
+| 52C | `company('DENEME GIDA SANAYI VE TICARET A.S.').stored` | `Deneme Gıda Sanayı ve Tıcaret A.s.` | `Deneme Gıda Sanayi ve Ticaret A.Ş.` |
+| 52C | `company('ÇINAR KARTON LTD STI').stored` | `Çınar Karton Ltd Stı` | `Çınar Karton Ltd. Şti.` |
+| 52E | `company('Örnek Ambalaj Ltd. Şti.').stored` | `Örnek Ambalaj Ltd.Şti.` | `Örnek Ambalaj Ltd. Şti.` |
+| 52E | `text.abbreviationSteps('… Limited Şirketi').pop()` | `… Ltd.Şti.` | `… Ltd. Şti.` |
+| 52D | `text.phone('444 12 34')` (ayrıca `4441234`, `0444 12 34`, `+90 444 12 34`) | `{ valid: false, kind: null }` | `{ valid: true, kind: 'special', stored: '+904441234', display: '444 12 34' }`; `text.whatsapp` boş, `mask.phone` `+90 4** ** 34` (fiilî uygulama: BTK Ek-A1 aslına ulaşılamadı) |
+| TB-013/2 | `text.plate(x).yeniKayit` | `boolean` | alan silindi; `newRegistration` kalır |
+
+Değişmeyenler (testle çivili): `title`/`name`/`company` içinde `I` davranışı (`ALI IHSAN YILMAZ` hâlâ
+`Alı Ihsan Yılmaz`, madde 52B ertelendi); 0850 numaraları; 10 haneli telefonlar.
+
 ## [4.4.0] - 2026-10-18
 
 > Toplu sürüm (`AI-RULES §4.3`): 24 Eylül – 18 Ekim döneminin bütün kabulleri tek pakette.

@@ -6,11 +6,22 @@
 > Buradaki kayıtlar yalnızca tarihçe değildir; bir sonraki benzer işte okunması
 > gereken **ders** içerir. Kapanış biçimi: `~/.claude/standartlar/teknik-borc-standardi.md` → Kapanış.
 >
-> **Kayıt sayısı:** 12 · **Oluşturulma:** 2026-09-15
+> **Kayıt sayısı:** 14 · **Oluşturulma:** 2026-09-15
 
 ---
 
 ## Kapanan Kalemler
+
+- **Kapanış:** 2026-11-29 — **TB-015: Firma adı düzelticisi bağlama bakmadan kısaltıyor ve tam unvanı saklamıyor.**
+  - **Ne yapıldı (sade):** `text.company()` artık tam unvanı saklıyor; kelimeleri kısaltmıyor, yalnız boşluğu, harf düzenini ve şirket ekinin yazımını (`A.Ş.`, `Ltd. Şti.`) düzeltiyor. Kısa gösterim çağıranın işi (`text.abbreviationSteps`). Beş düzeltmenin beşi yapıldı: (1) `stored` tam; (2) `Sanayi`/`Ticaret` yalnız unvan sonundaki ek dizisinde ele alınıyor, "Sanayi Mahallesi", "Ticaret Odası" bozulmuyor; (3) `SAN.VE TİC.LTD.ŞTİ` gibi bitişik yazım parçalanıyor, alan adları bozulmuyor; (4) `T.C.` ve ünlüsüz büyük harf dizisi (`THY`, `PTT`) korunuyor; (5) `TYC` listeden çıktı. Üçüncü proje kanıtıyla (Talep #20, Furkan-Ambalaj-Teklif) kapsam genişledi: 52C (ASCII `A.S`, `LTD STI`, `SANAYI`, `TICARET` tanınır) ve 52E (`Ltd. Şti.` boşluklu; `abbreviationSteps` çıktısı dahil).
+  - **Ölçülen sonuç:** Kabul örnekleri birebir tutuyor: `ÖRNEK AMBALAJ SAN.VE TİC.LTD.ŞTİ` → `Örnek Ambalaj San. ve Tic. Ltd. Şti.`, `KUZEY OTOMOTİV TİC.A.Ş.` → `Kuzey Otomotiv Tic. A.Ş.`, `DENEME GIDA SANAYI VE TICARET A.S.` → `Deneme Gıda Sanayi ve Ticaret A.Ş.` (ve `abbreviationSteps(...).pop()` → `Deneme Gıda San. ve Tic. A.Ş.`). Önce kırmızı: 44 test düştü, sonra kod. Kırıcı olduğu için MAJOR (5.0.0); GHS-Panel `.stored` kullanıyor.
+  - **Bilinen sınır (kapatılmadı):** Ünlü içeren büyük harf dizisi (`ABC`) kelimeden ayırt edilemez, `Abc` yazılır (çekirdek tahmin etmez, madde 44C). `I`/`İ` belirsizliği (`ALI` → `Alı`) değişmedi (madde 52B ertelendi).
+  - **Ders:** Aynı kusur üç projede ayrı ayrı görülünce (GHS-Panel, Proje-Nakit, Furkan) "kayıtta kısaltma" ile "gösterimde kısaltma" ayrımı tek cümleye indi: kayıt tam, gösterim ayrı işlev. Kapsam kayıt açılırken yazılan listeyle sınırlı kalmadı; ASCII yazım ve `Ltd. Şti.` boşluğu üçüncü projeden geldi.
+
+- **Kapanış:** 2026-11-29 — **TB-013: `text.plate` çıktısındaki `yeniKayit` alanı Türkçe.**
+  - **Ne yapıldı (sade):** Eski Türkçe alan `yeniKayit` silindi; İngilizce karşılığı `newRegistration` (4.4.0'da eklenmişti) kaldı. `.snn-kod-dili.json` içindeki geçiş istisnası da silindi.
+  - **Ölçülen sonuç:** `plate()` çıktısında `yeniKayit` yok (testle çivili: `plate-new-registration.test.ts`, `result-shape.test.ts`). Kod dili tarayıcısı temiz. Kırıcı olduğu için MAJOR (5.0.0); GHS-Panel'de 6 kaynak ve 3 test satırı `yeniKayit` → `newRegistration` geçmeli (ölçüm 2026-09-24, yeniden ölçülmedi).
+  - **Ders:** İki adımlı yeniden adlandırma (önce yeni ad + eski ad `@deprecated`, sonra MAJOR'da silme) tüketiciyi kırmadan işledi; istisna kaydının gerekçesine "kalıcı değil" yazmak silme işini unutulmaktan korudu.
 
 - **Kapanış:** 2026-09-24 — **TB-014: Harf harf okunan kısaltmalar yanlış ek alıyor.**
   - **Ne yapıldı (sade):** Hiç ünlü içermeyen büyük harf kısaltmalar (THY, PTT, SGK, BMW) artık son harfin okunuşuna göre ek alıyor: "THY'de", "PTT'de". Çalışırken daha ciddi bir hata bulundu ve o da düzeltildi: "-aş" ile biten her ad (Kocataş, Karataş, BOTAŞ) şirket kısaltması "AŞ" sanılıyordu: "Ahmet Kocataş'ne".

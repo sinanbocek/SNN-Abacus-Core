@@ -8,8 +8,8 @@ import { plate } from './index';
  * yapılır:
  *   1. (bu adım, MINOR) İngilizce ad `newRegistration` eklenir; `yeniKayit` aynı
  *      değeri taşımaya devam eder ve `@deprecated` işaretlenir. Kimse kırılmaz.
- *   2. (bir sonraki MAJOR) `yeniKayit` silinir; `.snn-kod-dili.json` geçiş istisnası
- *      da silinir; TB-013 kapanır.
+ *   2. (5.0.0, yapıldı) `yeniKayit` silindi; `.snn-kod-dili.json` geçiş istisnası da
+ *      silindi; TB-013 kapandı.
  *
  * Ölçüm (2026-09-24): çekirdek dışında `yeniKayit`'i yalnız GHS-Panel okuyor (6 kaynak
  * + 3 test/betik satırı); hiçbir tüketici `PlateResult` nesnesini elle kurmuyor ya da
@@ -29,10 +29,9 @@ describe('plate — newRegistration (yeniKayit\'in İngilizce adı)', () => {
     expect(plate(raw).newRegistration).toBe(expected);
   });
 
-  it('eski ad aynı değeri taşımaya devam eder (geçiş dönemi)', () => {
+  it("eski ad `yeniKayit` 5.0.0'da silindi (TB-013 adım 2)", () => {
     for (const raw of ['34yk', '06 YK', '34 YK 123', '54apy281', '', 'çöp']) {
-      const result = plate(raw);
-      expect(result.yeniKayit, raw).toBe(result.newRegistration);
+      expect('yeniKayit' in plate(raw), raw).toBe(false);
     }
   });
 });

@@ -36,7 +36,7 @@ export interface NormalizeResult {
  * Telefon numarası sınıfı (BTK Milli Numaralandırma Planı, ilk hane):
  *  - 'mobile'   : 5 ile başlar (cep telefonu)
  *  - 'landline' : 2, 3 veya 4 ile başlar (coğrafi numara / il alan kodu)
- *  - 'special'  : 8 veya 9 ile başlar (coğrafi olmayan; 850, 800 vb.)
+ *  - 'special'  : 8 veya 9 ile başlar (coğrafi olmayan; 850, 800 vb.) ve 7 haneli 444 XX XX
  * Kaynak: https://www.btk.gov.tr/cografi-numaralar
  */
 export type PhoneKind = 'mobile' | 'landline' | 'special';
@@ -65,38 +65,7 @@ const HARD_CONSONANTS = ['f', 's', 't', 'k', 'ç', 'ş', 'h', 'p'];
 
 
 const LOWERCASE_EXCEPTIONS = new Set(['ve', 'ile', 'veya', 'ya', 'da', 'de']);
-const PRESERVED_ABBREVIATIONS = new Set(['TYC', 'A.Ş.', 'Ltd.Şti.', 'San.', 'Tic.']);
-
-const MULTI_WORD_COMPANY_MAP: Record<string, string> = {
-  'anonim şirketi': 'A.Ş.',
-  'limited şirketi': 'Ltd.Şti.',
-  'ltd şti': 'Ltd.Şti.',
-  'ltd. şti': 'Ltd.Şti.',
-  'ltd. şti.': 'Ltd.Şti.',
-};
-
-const SINGLE_WORD_COMPANY_MAP: Record<string, string> = {
-  'a.ş.': 'A.Ş.',
-  'a.ş': 'A.Ş.',
-  'aş': 'A.Ş.',
-  'ltd.şti.': 'Ltd.Şti.',
-  'ltd.şti': 'Ltd.Şti.',
-  'san.': 'San.',
-  'san': 'San.',
-  'sanayi': 'San.',
-  'tic.': 'Tic.',
-  'tic': 'Tic.',
-  'ticaret': 'Tic.',
-  'ith.': 'İth.',
-  'ithalat': 'İth.',
-  'ihr.': 'İhr.',
-  'ihracat': 'İhr.',
-  'inş.': 'İnş.',
-  'inşaat': 'İnş.',
-  'paz.': 'Paz.',
-  'pazarlama': 'Paz.',
-  've': 've',
-};
+const PRESERVED_ABBREVIATIONS = new Set(['A.Ş.', 'Ltd.Şti.', 'San.', 'Tic.']);
 
 /**
  * ASCII harf küçültme yardımcısı (E-posta ve Web normalizasyonu için).
@@ -236,6 +205,8 @@ export function join(items: string[]): string {
  * Kaynak: https://www.btk.gov.tr/cografi-numaralar
  *
  * Kabul edilen girdi biçimleri: 10 hane, 11 hane 0 önekli, 12 hane 90 önekli.
+ * 444 numaraları 7 hanedir (`444 12 34`, `0444 12 34`, `+90 444 12 34`): stored
+ * `+904441234`, display `444 12 34`, kind 'special' (madde 52D; fiilî uygulama).
  * Ayraç / boşluk / parantez serbesttir.
  */
 export function phone(raw: string): PhoneResult {
@@ -256,6 +227,12 @@ export function phone(raw: string): PhoneResult {
     core = digits.slice(1);
   } else if (digits.length === 10) {
     core = digits;
+  } else if (digits.length === 7 && digits.startsWith(SHORT_SERVICE_PREFIX)) {
+    core = digits;
+  } else if (digits.length === 8 && digits.startsWith(`0${SHORT_SERVICE_PREFIX}`)) {
+    core = digits.slice(1);
+  } else if (digits.length === 9 && digits.startsWith(`90${SHORT_SERVICE_PREFIX}`)) {
+    core = digits.slice(2);
   }
 
   const kind = phoneKindOf(core);
@@ -264,12 +241,27 @@ export function phone(raw: string): PhoneResult {
   }
 
   const stored = `+90${core}`;
-  const display = `+90 (${core.slice(0, 3)}) ${core.slice(3, 6)} ${core.slice(6, 8)} ${core.slice(8, 10)}`;
+  const display =
+    core.length === SHORT_SERVICE_LENGTH
+      ? `${core.slice(0, 3)} ${core.slice(3, 5)} ${core.slice(5, 7)}`
+      : `+90 (${core.slice(0, 3)}) ${core.slice(3, 6)} ${core.slice(6, 8)} ${core.slice(8, 10)}`;
   return { stored, display, raw, valid: true, kind };
 }
 
-/** 10 haneli çekirdek numaranın BTK sınıfını döner; tahsissiz aralıkta null. */
+/**
+ * `444 XX XX`: 7 haneli, ülke içinde alan kodsuz aranan numara (madde 52D, 5.0.0).
+ * Etiket: FİİLÎ UYGULAMA (AI-RULES §4.1, Sınır durumu 4). Dayanak: BTK Ulusal
+ * Numaralandırma Planı (Numaralandırma Yönetmeliği Ek-A1, RG 27.06.2009, 27271) ama aslına
+ * ulaşılamadı (mevzuat.gov.tr adresi 404 verdi, 2026-11-29); 7 hane ve ülke içi alan kodsuz
+ * arama ikincil kaynaklarla tutarlıdır. Gerçek numarayı reddetmek pahalı olduğu için gevşek
+ * taraf seçildi. `special` bir adlandırma tercihidir: sınıf "coğrafi olmayan" demektir.
+ */
+const SHORT_SERVICE_PREFIX = '444';
+const SHORT_SERVICE_LENGTH = 7;
+
+/** Çekirdek numaranın BTK sınıfını döner (10 hane ya da 444 XX XX); tahsissiz aralıkta null. */
 function phoneKindOf(core: string): PhoneKind | null {
+  if (core.length === SHORT_SERVICE_LENGTH) return core.startsWith(SHORT_SERVICE_PREFIX) ? 'special' : null;
   if (core.length !== 10) return null;
   const first = core[0];
   if (first === '5') return 'mobile';
@@ -285,11 +277,6 @@ export interface PlateResult extends NormalizeResult {
    * (`34 YK` — il kodu + YK, rakam yok) `true`. Geçersiz girdide daima `false`.
    */
   newRegistration: boolean;
-  /**
-   * @deprecated `newRegistration` kullanın; değeri birebir aynıdır. Bir sonraki MAJOR
-   * sürümde kaldırılacak (TB-013: tanımlayıcılar İngilizce, aile kod dili standardı).
-   */
-  yeniKayit: boolean;
 }
 
 /**
@@ -353,7 +340,7 @@ const PLAKA_RAKAM_EN_COK = 5;
  */
 export function plate(raw: string): PlateResult {
   const invalid: PlateResult = {
-    stored: '', display: '', raw: raw ?? '', valid: false, newRegistration: false, yeniKayit: false,
+    stored: '', display: '', raw: raw ?? '', valid: false, newRegistration: false,
   };
   if (!raw) return invalid;
 
@@ -398,7 +385,7 @@ export function plate(raw: string): PlateResult {
     if (letters !== YENI_KAYIT_HARFLERI) return invalid;
     return {
       stored: `${il}${letters}`, display: `${il} ${letters}`, raw, valid: true,
-      newRegistration: true, yeniKayit: true,
+      newRegistration: true,
     };
   }
 
@@ -412,7 +399,6 @@ export function plate(raw: string): PlateResult {
     raw,
     valid: true,
     newRegistration: false,
-    yeniKayit: false,
   };
 }
 
@@ -502,7 +488,7 @@ const ABBREVIATION_RULES: readonly (readonly [string, string])[] = [
   ['Organize Sanayi Bölgesi', 'OSB'],
   ['Türkiye Cumhuriyeti', 'T.C.'],
   ['Anonim Şirketi', 'A.Ş.'],
-  ['Limited Şirketi', 'Ltd.Şti.'],
+  ['Limited Şirketi', 'Ltd. Şti.'],
   ['Başkanlığı', 'Bşk.'],
   ['Müdürlüğü', 'Md.'],
   ['Belediyesi', 'Bld.'],
@@ -575,55 +561,117 @@ export function abbreviationSteps(value: string, opts?: AbbreviationOptions): st
   return steps;
 }
 
-/** Firma unvanı normalizasyonu (ABACUS-SPEC §3.5-e) */
+/** Alan adının son parçası olabilen uzantılar; böyle yazım noktadan parçalanmaz. */
+const DOMAIN_ENDINGS = new Set(['com', 'net', 'org', 'edu', 'gov', 'info', 'biz', 'tr']);
+
+/** Noktasız, ASCII `ı` → `i` katlanmış küçük harf anahtarı (`LTD.` → `ltd`, `STI` → `sti`). */
+const companyKey = (token: string): string => toTrLower(token).replace(/\./g, '').replace(/ı/g, 'i');
+
+/**
+ * Boşlukla ayrılmış tek parçayı noktadan böler: `SAN.VE` → `SAN.`, `VE`; `TİC.A.Ş.` →
+ * `TİC.`, `A.Ş.`. Tek harfli ardışık parçalar baş harf dizisi sayılır ve birleşik kalır
+ * (`T.C.`). Alan adı (`www.x.com`, `x.com.tr`) ve harf dışı parçası olan yazım (`1.500`,
+ * e-posta) bölünmez.
+ */
+function splitDottedChunk(chunk: string): string[] {
+  if (!chunk.includes('.')) return [chunk];
+  const trailingDot = chunk.endsWith('.');
+  const segments = (trailingDot ? chunk.slice(0, -1) : chunk).split('.');
+  if (segments.some((segment) => !/^\p{L}+$/u.test(segment))) return [chunk];
+  const first = toTrLower(segments[0] ?? '');
+  const last = toTrLower(segments[segments.length - 1] ?? '');
+  if (segments.length > 1 && (first === 'www' || DOMAIN_ENDINGS.has(last))) return [chunk];
+
+  const out: string[] = [];
+  let initials: string[] = [];
+  segments.forEach((segment, index) => {
+    const isLast = index === segments.length - 1;
+    const dotAfter = !isLast || trailingDot;
+    if (segment.length === 1) {
+      initials.push(segment);
+      if (isLast) out.push(initials.join('.') + (dotAfter ? '.' : ''));
+      return;
+    }
+    if (initials.length > 0) {
+      out.push(`${initials.join('.')}.`);
+      initials = [];
+    }
+    out.push(segment + (dotAfter ? '.' : ''));
+  });
+  return out;
+}
+
+/**
+ * Unvanın sonundaki şirket eki dizisinde bilinen bir kelimenin standart yazımını döner;
+ * ek değilse null. ASCII yazım (`SANAYI`, `STI`, `A.S`) burada tanınır (madde 52C).
+ * Kelime KISALTILMAZ: `Sanayi` `Sanayi` kalır, `San.` yazılmışsa `San.` kalır (madde 46B).
+ */
+function companySuffixWord(tokens: readonly string[], index: number): string | null {
+  const token = tokens[index] ?? '';
+  const previous = index > 0 ? companyKey(tokens[index - 1] ?? '') : '';
+  switch (companyKey(token)) {
+    case 'sanayi': return 'Sanayi';
+    case 'sanayii': return 'Sanayii';
+    case 'ticaret': return 'Ticaret';
+    case 'san': return 'San.';
+    case 'tic': return 'Tic.';
+    case 've': return 've';
+    case 'ltd': return 'Ltd.';
+    case 'şti':
+    case 'sti': return previous === 'ltd' ? 'Şti.' : null;
+    case 'aş': return 'A.Ş.';
+    // Noktasız `AS` yalnız unvanın son kelimesiyse ek sayılır; `A.S.` her yerde.
+    case 'as': return token.includes('.') || (index === tokens.length - 1 && index > 0) ? 'A.Ş.' : null;
+    case 'limited': return 'Limited';
+    case 'anonim': return 'Anonim';
+    case 'şirketi':
+    case 'sirketi': return previous === 'limited' || previous === 'anonim' ? 'Şirketi' : null;
+    default: return null;
+  }
+}
+
+const isInitialism = (token: string): boolean => /^(?:\p{L}\.)+\p{L}?$/u.test(token);
+
+/**
+ * Ünlüsüz büyük harf dizisi (`THY`, `PTT`, `SGK`) kısaltma sayılır ve korunur. Ünlü içeren
+ * büyük harf kelime (`KARTON`, `ABC`) kısaltma SAYILMAZ: Excel kökenli unvanlar tamamen
+ * büyük harftir ve kelimeden ayırt edecek bilgi metinde yoktur; çekirdek tahmin etmez
+ * (madde 44C ilkesi, 46B/4).
+ */
+function isVowelessAcronym(token: string): boolean {
+  return /^\p{L}{2,}$/u.test(token) && token === toTrUpper(token) && !/[aeıioöuü]/.test(toTrLower(token));
+}
+
+/**
+ * Firma unvanı normalizasyonu (ABACUS-SPEC §3.5-e). 5.0.0'dan beri `stored` TAM unvandır:
+ * yalnız boşluk, harf düzeni ve şirket eki yazımı (`A.Ş.`, `Ltd. Şti.`) düzeltilir; kelime
+ * kısaltılmaz. Kısa gösterim çağıranın işidir (`abbreviationSteps`). Girdide kısaltma yazılmışsa
+ * (`SAN.VE TİC.LTD.ŞTİ`) bitişik yazım parçalanır ve kısaltmalar korunur. `display === stored`.
+ * `I`/`İ` belirsizliği değişmedi (madde 52B ertelendi): `GIDA` → `Gıda`.
+ */
 export function company(raw: string): NormalizeResult {
   if (!raw) return { stored: '', display: '', raw: raw ?? '', valid: false };
 
   const cleaned = raw.replace(/\s+/g, ' ').trim();
   if (!cleaned) return { stored: '', display: '', raw, valid: false };
 
-  const words = cleaned.split(' ');
-  const resWords: string[] = [];
+  const tokens = cleaned.split(' ').flatMap(splitDottedChunk);
 
-  let i = 0;
-  while (i < words.length) {
-    const currentWord = words[i];
-    if (!currentWord) {
-      i++;
-      continue;
-    }
+  // Şirket eki dizisi: unvanın sonundan geriye bilinen ek kelimeler.
+  let suffixStart = tokens.length;
+  while (suffixStart > 0 && companySuffixWord(tokens, suffixStart - 1) !== null) suffixStart--;
 
-    // Çok-kelimeli kısaltma kontrolü (2 kelime)
-    if (i + 1 < words.length) {
-      const nextWord = words[i + 1] ?? '';
-      const pairKey = toTrLower(`${currentWord} ${nextWord}`);
-      const multiMatch = MULTI_WORD_COMPANY_MAP[pairKey];
-      if (multiMatch) {
-        resWords.push(multiMatch);
-        i += 2;
-        continue;
-      }
-    }
+  const words = tokens.map((token, index) => {
+    const suffix = index >= suffixStart ? companySuffixWord(tokens, index) : null;
+    const word = suffix ?? token;
+    if (toTrLower(word) === 've') return index === 0 ? 'Ve' : 've';
+    if (suffix !== null) return suffix;
+    if (isInitialism(token)) return toTrUpper(token);
+    if (isVowelessAcronym(token)) return token;
+    return title(token);
+  });
 
-    // Tek-kelimeli kısaltma kontrolü
-    const singleKey = toTrLower(currentWord);
-    const singleMatch = SINGLE_WORD_COMPANY_MAP[singleKey];
-    if (singleMatch) {
-      if (singleKey === 've') {
-        resWords.push(resWords.length === 0 ? 'Ve' : 've');
-      } else {
-        resWords.push(singleMatch);
-      }
-      i++;
-      continue;
-    }
-
-    // Normal kelime -> title casing
-    resWords.push(title(currentWord));
-    i++;
-  }
-
-  const resultStr = resWords.join(' ');
+  const resultStr = words.join(' ');
   return { stored: resultStr, display: resultStr, raw, valid: true };
 }
 

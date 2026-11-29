@@ -5,7 +5,7 @@ import { text } from './index';
  * DÖNÜŞ NESNESİ ALAN KİLİDİ (TB-013'ün ortaya çıkardığı boşluk).
  *
  * `api-surface.test.ts` yalnız dışa açılan FONKSİYON adlarını çiviler. Bir fonksiyonun
- * döndürdüğü nesnenin ALAN adları da genel API'dir: tüketici `text.plate(x).yeniKayit`
+ * döndürdüğü nesnenin ALAN adları da genel API'dir: tüketici `text.plate(x).newRegistration`
  * diye okur. Bir alan silinir ya da yeniden adlandırılırsa tüketicide derleme hatası
  * olur ama hiçbir çekirdek testi kırılmazdı. Bu test o boşluğu kapatır.
  *
@@ -14,7 +14,7 @@ import { text } from './index';
  *   - alan SİLİNDİ ya da ADI DEĞİŞTİYSE -> MAJOR (AI-RULES §4.0)
  */
 const SHAPES: [string, () => object, string[]][] = [
-  ['text.plate', () => text.plate('34 ABC 123'), ['display', 'newRegistration', 'raw', 'stored', 'valid', 'yeniKayit']],
+  ['text.plate', () => text.plate('34 ABC 123'), ['display', 'newRegistration', 'raw', 'stored', 'valid']],
   ['text.phone', () => text.phone('0532 123 45 67'), ['display', 'kind', 'raw', 'stored', 'valid']],
   ['text.email', () => text.email('a@b.co'), ['display', 'raw', 'stored', 'valid']],
   ['text.website', () => text.website('ornek.com'), ['display', 'raw', 'stored', 'valid']],
