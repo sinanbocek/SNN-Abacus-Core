@@ -138,7 +138,7 @@ birleştirir. Sabit etikete bağlı tüketicilere (`#vX.Y.Z`) hiç gelmez, elle 
 | 44D | K harfi "ka" okunsun (`SGK'da`, `SGK'ya`) | Sahip (2026-09-24) | ⚠️ **Kabul — sahip kararıyla istisna** (TDK: "ke", `TDK'den`) | 4.4.0 |
 | 45 | `PlateResult.newRegistration` eklensin, `yeniKayit` eskisin (TB-013 adım 1) | TB-013 (iç denetim) | ✅ Kabul — **eklemeli**, kimse kırılmaz; silme bir sonraki MAJOR'da | 4.4.0 |
 | 46A | Kurum ve şirket unvanını **gösterim için** adım adım kısaltan işlev (`… Başkanlığı` → `… Bşk.`, `Limited Şirketi` → `Ltd.Şti.`) | Talep #14 (sahip, üç tüketici taraması) | ✅ Kabul — **yalnız gösterim**; biçim TDK, TDK'da olmayan "fiilî uygulama"; `text.abbreviationSteps` | 4.4.0 |
-| 46B | `text.company()` bağlamsız kısaltıyor, bitişik yazımı ve büyük harf kısaltmayı bozuyor, tam unvanı saklamıyor | Talep #14 (tarama ölçümü) | ✅ Kabul — **kırıcı düzeltme**; sonraki MAJOR'a ertelendi (TB-015) | sonraki MAJOR |
+| 46B | `text.company()` bağlamsız kısaltıyor, bitişik yazımı ve büyük harf kısaltmayı bozuyor, tam unvanı saklamıyor | Talep #14 (tarama ölçümü); üçüncü proje kanıtı: Talep #20 (Furkan-Ambalaj-Teklif, madde 52) | ✅ Kabul — **kırıcı düzeltme**; sonraki MAJOR'a ertelendi (TB-015). Kapsam 2026-11-29'da genişledi: 52C (ASCII yazım tanıma) ve 52E (`Ltd. Şti.` boşluklu) 46B'ye eklendi | sonraki MAJOR |
 | 46C | Unvan eşleştirme anahtarı (`İBB` = `İstanbul Büyükşehir Belediyesi`, `Ltd. Şti.` = `Limited Şirketi`) | Talep #14 (aday) | ❌ **Red** (ertelendi) — tek somut kanıt var (Proje-Nakit) | — |
 | 46D | EKAP'ın kendi kısaltmalarını açma (`FAB.SAN.VE TİC.AŞ` → tam unvan) | Talep #14 (aday) | ❌ **Red** (ertelendi) — yalnız elle yapılmış örnek var | — |
 | 46E | Kuruma özgü kısaltmalar çekirdek sözlüğünde (`İBB`, `DSİ`, `Orman GM`) | Talep #14 (aday) | ❌ **Red** — §4.1: bunlar veri; tüketici kendi listesini seçenekle verir | — |
@@ -159,6 +159,14 @@ birleştirir. Sabit etikete bağlı tüketicilere (`#vX.Y.Z`) hiç gelmez, elle 
 | 51B | Ödeme planı (`math.amortize`), yalnız eşit taksit, `remainder: 'last'` zorunlu — madde 9'un yeniden başvurusu | Talep #19 B (Nakit; Portföy ölçüldü) | ✅ **Kabul** — şart karşılandı (Nakit cevap anahtarı, c9e8c0c); `equalPrincipal` ve `grace` ertelendi | 4.4.0 |
 | 51C | Zaman ağırlıklı bakiye (`period.balanceDays`, adat) | Talep #19 C | ❌ **Red** — zaten var: `period.accrual(bakiyeler, from, to, 1)`; kılavuza örnek | — |
 | 51D | Gün sayımı (`dayCount`), bileşik getiri, `npv`, kıst ilk dönem, KKDF/BSMV, kredi türleri | Talep #19 D–I (tüketicinin kendi elemesi) | ❌ **Red** — tüketicinin elemesine katılındı (madde 10, 11, 29, 48B, 48D emsali) | — |
+| 52A | `company()`: bitişik kısaltma (`SAN.VE`, `TİC.LTD.ŞTİ`) ve harf düzeni bozuluyor — 46B'nin kapsamı | Talep #20 aday (a) (Furkan-Ambalaj-Teklif, TB-002); 46B'ye üçüncü proje kanıtı | ✅ Kabul — **46B kapsamında**, yeni karar gerekmez; kırıcı düzeltme | sonraki MAJOR |
+| 52B | Büyük harfte `I` çözümü: `knownWords` ve `doubtful` (`ALI` → `Ali`) | Talep #20 aday (b) | ❌ **Red (ertelendi)** — sahip kararı 2026-11-29; varsayılan değişemez, sözlük veridir; yeniden başvuru koşulu Talep #20 bölümünde | — |
+| 52C | `company()` ASCII yazımı tanısın: `A.S` → `A.Ş.`, `LTD STI` → `Ltd.Şti.`, `SANAYI`/`TICARET` | Talep #20 aday (c) | ✅ Kabul — sahip kararı 2026-11-29; **46B'ye eklendi**, kırıcı | sonraki MAJOR |
+| 52D | `text.phone`: `444 XX XX` (7 hane) geçerli, `kind: 'special'` | Talep #20 aday (d) | ✅ Kabul — sahip kararı 2026-11-29; kırıcı (2.0.0 emsali); `stored` `+904441234`, `display` `444 12 34`, `kind` `special`; `mask.phone` ve `display` 7 haneli dal; fiilî uygulama; uygulamadan önce BTK Ek-A1 aslı denenir | sonraki MAJOR |
+| 52E | `Ltd.Şti.` yerine boşluklu `Ltd. Şti.` yazımı | Talep #20 aday (e) | ✅ Kabul — sahip kararı 2026-11-29: boşluklu `Ltd. Şti.`; `company()` ve `abbreviationSteps` çıktısı birlikte değişir (46A örneğini değiştirir); **46B'ye eklendi**, kırıcı | sonraki MAJOR |
+| 52F | Sık kelime sözlüğü çekirdekte (`SANAYİ`, `ALİ`, `İSTANBUL`…) | Talep #20 aday (f) | ❌ **Red** — veri; 46E emsali (şirket kelimeleri 52C ile `company()` kuralına girer) | — |
+| 52G | `normalizeCustomer` | Talep #20 aday (g) | ❌ **Red** — "müşteri" iş kavramı (§4.1) | — |
+| 52H | Veritabanı (SQL) kuralları | Talep #20 aday (h) | ❌ **Red** — çekirdek saf kod, veritabanı tüketicidir (`AI-RULES §3`) | — |
 
 ---
 
@@ -699,6 +707,233 @@ bildirir:
 
 ---
 
+### Talep #20 — veri standardı: unvan, kişi adı, telefon (madde 52, 46B'ye üçüncü proje kanıtı)
+
+**Kaynak.** Furkan-Ambalaj-Teklif, PRD kararı S35 "veri standardı" (2026-11-27); sahip aracılığıyla,
+issue açılmadı. Tüketicinin yerel kaydı TB-002, yerel kod `src/lib/data-standard.ts` (salt okundu),
+kullandığı sürüm 4.4.0. Firmanın Excel'indeki 256 müşteri veritabanına aktarıldı; unvan ve yetkili
+adları çoğunlukla büyük harf ve bitişik kısaltmalı, telefonlar karışık. Sahip kararı (tüketicinin):
+alanlar kayıttan önce tek standarda getirilir, veritabanı uymayanı reddeder. Tüketicinin bildirdiği:
+256 kayıtta 46 unvan ve 30 kişi adı kesin çözülemedi (tüketici beyanı; veri okunmadı).
+
+**Kayıt tarandı.** Aynı talep reddedilmemiş. İlgili kararlar: 46B (kabul, sonraki MAJOR), 46C
+(eşleştirme anahtarı, ertelendi), 46D (EKAP kısaltmalarını açma, ertelendi), 46E (kuruma özgü
+sözlük, red), 44C (belirsizde çekirdek tahmin etmez). Yeniden başvuru koşulu gereken red yok.
+
+#### 1. Ölçüm (çalışan kod, `main` 9c0205b, sürüm 4.4.0, betik depo dışında)
+
+Tüketicinin 8 iddiasının 8'i birebir doğrulandı. Her `company()` sonucunda `raw` girdinin kendisidir;
+`stored` ile `display` her seferinde aynıdır (TB-015: kısaltılmış ad `stored`'a giriyor).
+
+| Girdi | `stored` = `display` | İddia |
+|---|---|---|
+| `company("ÖRNEK AMBALAJ SAN.VE TİC.LTD.ŞTİ")` | `Örnek Ambalaj San.ve Tic.ltd.şti` | doğru |
+| `company("KUZEY OTOMOTİV TİC.A.Ş.")` | `Kuzey Otomotiv Tic.a.ş.` | doğru |
+| `company("DENEME GIDA SANAYI VE TICARET A.S.")` | `Deneme Gıda Sanayı ve Tıcaret A.s.` | doğru |
+| `company("ÇINAR KARTON LTD STI")` | `Çınar Karton Ltd Stı` | doğru |
+| `company("Örnek Ambalaj Ltd. Şti.")` | `Örnek Ambalaj Ltd.Şti.` | doğru |
+| `name("ALI IHSAN YILMAZ")` | `Alı Ihsan Yılmaz` | doğru |
+| `title("ALI IHSAN YILMAZ")` | `Alı Ihsan Yılmaz` (`name` ile aynı yol) | ek ölçüm (istendi), aynı kusur |
+| `phone("444 12 34")`, `phone("4441234")` | `{ valid: false, kind: null }`, `stored` ve `display` boş | doğru |
+| `phone("0 850 123 45 67")` | `{ valid: true, kind: "special", stored: "+908501234567", display: "+90 (850) 123 45 67" }` | doğru |
+
+Ek ölçümler. Boşlukları doğru yazılmış girdi (`ÖRNEK AMBALAJ SAN. VE TİC. LTD. ŞTİ.`) şöyle çıktı:
+`Örnek Ambalaj San. ve Tic. Ltd.Şti.`; yani bugün yalnız bitişik yazım ve `Ltd. Şti.` çiftindeki
+boşluk bozuluyor. `0 444 12 34` ve `+90 444 12 34` de geçersiz.
+
+**`I` belirsizliği çalışan kodla.** Aynı kural bazı adı doğru, bazısını yanlış yazıyor; metinden
+ayırt edecek kural yok:
+
+| Girdi | `title` çıktısı | Doğru yazım |
+|---|---|---|
+| `ISPARTA`, `YILMAZ`, `GIDA`, `ÇINAR` (`company`) | `Isparta`, `Yılmaz`, `Gıda`, `Çınar` | aynı (doğru) |
+| `ALI`, `IPEK`, `HALIL`, `ISMAIL`, `ILKER` | `Alı`, `Ipek`, `Halıl`, `Ismaıl`, `Ilker` | `Ali`, `İpek`, `Halil`, `İsmail`, `İlker` |
+| `SILA` | `Sıla` | `Sıla` ya da `Sila`: iki ad da var |
+
+`text.upper(text.lower(x)) === x` her örnekte sağlanıyor: büyük harfe çevrilmiş metinde bilgi
+kayboluyor. Bugünkü `I` → `ı` kuralı Türkçe harf kuralına göre doğrudur (Türkçe `ı`'nın büyüğü
+`I`); sorun girdinin Türkçe kurala göre yazılmamış olmasıdır. Çekirdek bu bilgiyi veri olmadan geri
+getiremez.
+
+**Tüketicinin yerel kodu (4.4.0 üstünde) aynı girdilerle çalıştırıldı:** 5 unvanın 5'i beklenen
+kısa biçimi verdi (`Örnek Ambalaj San. ve Tic. Ltd. Şti.`, `Kuzey Otomotiv Tic. A.Ş.`, `Deneme Gıda San.
+ve Tic. A.Ş.`, `Çınar Karton Ltd. Şti.`), `ALI IHSAN YILMAZ` → `Ali İhsan Yılmaz`, `444 12 34` →
+`{ stored: "+904441234", display: "444 12 34", kind: "special" }`. Ama kendi sözlüğünde olmayan
+kelimeleri şüpheli sayıyor ve üçü yanlış alarm: `ÇINAR`, `KIRMIZI`, `ISPARTALI` (üçünün de
+çekirdek varsayılanıyla yazımı doğru). Sözlüksüz bir mekanizma bu gürültüyü kaçınılmaz üretir.
+
+#### 2. §4.1 sınavı (yazılı)
+
+| Aday iş | İmzası | Başka alandaki uygulama aynen kullanır mıydı? | Karar |
+|---|---|---|---|
+| (a) `company()` bitişik kısaltma ve harf düzeni | var olan imza (metin → sonuç) | Evet; zaten çekirdekte, 46B | **52A kabul (46B kapsamı), MAJOR** |
+| (b) `I` çözümü, `knownWords`, `doubtful` | metin + sözlük → metin + şüpheli liste | Mekanizma evet. Ama değer sözlükte (veri, 46E); `title` `string` döner, `doubtful` taşıyamaz; tek tüketici; tasarım olgun değil | **52B ertelendi önerisi** (Sınır durumu 3) |
+| (c) `A.S`, `LTD STI`, `SANAYI`, `TICARET` tanıma | metin → metin | Evet; Türkçe unvan dili. Kapsam `company()`'nin kendi bildiği kelimelerle sınırlı kalır | **52C kabul önerisi, MAJOR** |
+| (d) `phone` 444 XX XX | var olan imza | Evet; 444 numarası her Türk firmasında çıkar. Ama bugünkü çıktıyı değiştirir ve `stored` biçimi açık | **52D kabul önerisi, MAJOR** |
+| (e) `Ltd. Şti.` boşluklu yazım | biçim kararı | Mevzuat hükmü bulunmadı; yazım tercihi. 46A sahibin örneğini yazdı | **52E sahip kararı** |
+| (f) Sık kelime sözlüğü | veri | Hayır: `ALİ`, `İSTANBUL`, `TEKSTİL` veridir (46E). Şirket kelimeleri (`SANAYİ`, `TİCARET`, `ŞİRKETİ`) `company()` kural listesinde zaten var; onların `I`'sız yazımı 52C'dir | **52F red** |
+| (g) `normalizeCustomer` | müşteri alanları | Hayır: "müşteri" iş kavramı; ayıraç adında | **52G red** |
+| (h) SQL kuralları | veritabanı | Hayır: çekirdek saf kod (`AI-RULES §3`); veritabanı tüketicinindir | **52H red** |
+
+Tüketicinin yedi adayına (f), (g), (h) elemelerinde katılıyorum. (a), (c), (d) çekirdek: katılıyorum,
+ama sürüm ve biçim kayıtla aşağıda düzeltildi. (b) çekirdek önerisinde ayrılıyorum; (e)'yi tüketici
+de soru olarak getirdi, ben de sahibe bırakıyorum.
+
+**(b) neden ertelendi önerisi.** Üç gerekçe. (1) Varsayılan değişemez: `title("ALI")` bugün `Alı`;
+başka çıktı vermek kırıcıdır (§4.0) ve zaten doğru çıktıyı üretecek bilgi metinde yoktur.
+(2) Bilgi veridir: tüketicinin kendi sözlüğü (`ALİ`, `İHSAN`, `HİLMİ`…) ve "verideki doğru
+yazımlar" listesi çekirdeğe giremez (46E); çekirdekte kalacak parça 10 satırlık eşleştirmedir ve
+tüketici onu zaten yazdı. (3) İmza: `title` `string` döndürür, şüpheli listeyi taşıyamaz; `name` ve
+`company`'ye isteğe bağlı alan eklemek eklemelidir ama üç işlevi tek bir tasarıma bağlar, tüketici
+tek. Daha temiz biçim, `title`/`name`/`company`'ye dokunmayan ayrı bir işlevdir (örn. girdiyi ve
+sözlüğü alır, `{ value, doubtful }` döner); sözlük boşken değeri değiştirmez ve `I` içeren her
+kelimeyi şüpheli sayar (44C ilkesi). Bu biçim eklemelidir (MINOR). **Yeniden başvuru koşulu:**
+ikinci bir tüketicide ölçülmüş ihtiyaç (46A'daki İhale `I` toleransı kayıtta çözümü istemiyor, yalnız
+eşleştirme) ve tüketicinin çözüm oranı (256 kaydın kaçı otomatik çözüldü, kaçı yanlış alarm).
+
+**`knownWords` verilmediğinde varsayılan.** İki yol var ve ikisi de kötü: (i) hiçbir şey yapma,
+bugünkü sessiz `I` → `ı` kalsın (kırıcı değil; sessiz yanlış sürer); (ii) `I` içeren her kelimeyi
+şüpheli say (yukarıda ölçülen yanlış alarm gürültüsü; `ÇINAR`, `YILMAZ` gibi doğrular da
+işaretlenir). Çekirdek (i)'i seçmek zorundadır, çünkü (ii) yeni çıktı alanı doldurur ve `name`
+sonucunu `toEqual` ile karşılaştıran tüketiciyi kırar. Bu yüzden şüpheli bildirimi yalnız ayrı,
+isteğe bağlı bir işlevin işi olabilir; sözlüksüz varsayılan `title`/`name`/`company`'de değişmez.
+
+#### 3. Çelişki: TB-015 "stored tam unvanı tutar" ile "San. ve Tic." beklentisi
+
+Çelişki gerçek değil, iki ayrı girdi türü var.
+
+| Girdi | `raw` | `stored` (TB-015 yön 1 sonrası) | Kısa gösterim (46A, ölçüldü) |
+|---|---|---|---|
+| Excel'deki hâli: `ÖRNEK AMBALAJ SAN.VE TİC.LTD.ŞTİ` | aynen | `Örnek Ambalaj San. ve Tic. Ltd. Şti.` (yazılan kısaltmalar korunur; boşluk ve harf düzeni normalleşir) | zaten kısa |
+| Uzun yazılmış: `Deneme Gıda Sanayi ve Ticaret A.Ş.` | aynen | `Deneme Gıda Sanayi ve Ticaret A.Ş.` | `text.abbreviationSteps(stored).at(-1)` → `Deneme Gıda San. ve Tic. A.Ş.` |
+
+1. Furkan'ın girdisi çoğunlukla zaten kısaltılmış; tam unvan elde yok ve açmak 46D (ertelendi).
+   Bu girdide `stored` tüketicinin beklediği biçimdir (`San. ve Tic.`).
+2. Uzun yazılmış girdide `stored` uzun kalır. "`San. ve Tic.`" beklentisi bu durumda **gösterim**
+   işidir: `abbreviationSteps(...).at(-1)`; ölçüldü (yukarıdaki tablo).
+3. Veritabanında tek uzunluk isteyen tüketici kısaltmayı çağrı yerinde kendisi uygular
+   (`abbreviationSteps(company(raw).stored).at(-1)`). Çekirdek buna engel olmaz ama önermez:
+   fatura ve resmî yazıda tam unvan gerekir (TB-015 sade anlatım). Bir not: Ticaret Unvanları
+   Hakkında Tebliğ (RG 14.02.2014, 28913) işletme konusunu gösteren ibarelerde kısaltmayı yasaklıyor
+   (`alomaliye.com` aktarımı; aslı okunmadı). Bu bir hukuki yorum değil; yalnız kısa yazımın tescilli
+   unvanla aynı veri olmayabileceğine işaret eder, `stored`'ın tam tutulmasını destekler.
+4. Karışık uzunluk yinelenen müşteri kaydı riskidir (aynı firma iki yazımla iki kayıt). Çözüm eşleştirme
+   anahtarıdır (46C, ertelendi); Furkan bunu bildirmedi. 46C'nin yeniden başvuru koşulu "ikinci somut
+   kanıt"tır; Furkan yinelenen kayıt ölçerse üçüncü olur.
+
+**Öneri.** `stored` = tam, normalleşmiş unvan (TB-015 yön 1). `display`'in ne olacağı TB-015'te
+yazılı değil; sahip kararı (aşağıda K5): `display === stored` (kısaltma yalnız `abbreviationSteps`)
+önerilir, çünkü genişlik çekirdeğin bilemeyeceği bir ekran bilgisidir (46A gerekçesi).
+
+#### 4. Kırıcılık (`AI-RULES §4.0`: ölçüt tüketicinin gördüğü çıktı)
+
+| Kusur | Bugün | Sonra | Kırıcı mı |
+|---|---|---|---|
+| (1) bitişik kısaltma | `San.ve Tic.ltd.şti` | `San. ve Tic. Ltd. Şti.` | **Evet.** Çıktı bozuk olsa da değişiyor; GHS-Panel `.stored`'ı veritabanına yazıyor. 46B zaten MAJOR. |
+| (2) `I` varsayılanı | `Alı` | (değişemez) | Varsayılan değişirse **evet**. Ayrı, eklemeli işlev **hayır** (MINOR). |
+| (3) `A.S`, `LTD STI` | `A.s.`, `Ltd Stı` | `A.Ş.`, `Ltd.Şti.` | **Evet**, aynı gerekçe; 46B paketinde. |
+| (4) 444 | `valid: false` | `valid: true` | **Evet.** Emsal: 2.0.0'da sabit hattın geçerli sayılması MAJOR'un "kırıcı değişiklikler" listesindeydi (CHANGELOG 2.0.0, madde 4). Ek olarak aşağıdaki etkiler. |
+
+**MINOR'a ayrılabilecek tek parça:** 52B'nin ayrı işlev biçimi (kabul edilirse). Kalanı MAJOR.
+Hiçbiri acil değil: tüketicinin yerel kodu bugün beklenen çıktıyı veriyor (yukarıda çalıştırıldı) ve
+sahip 46B için sürüm acelesi olmadığını 2026-09-24'te söylemişti. §4.3 bu kayıtla tetiklenmez;
+sürüm numarası değişmedi.
+
+#### 5. Telefon 444
+
+**Biçim.** 444 numaraları 7 hanedir (`444 XX XX`), ülke içinde alan kodu olmadan çevrilir.
+Kaynaklar, etiketleriyle:
+
+- **BTK Ulusal Numaralandırma Planı: aslı okunamadı.** Plan, Numaralandırma Yönetmeliği'nin
+  (RG 27.06.2009, 27271) Ek-A1'idir; ek metni sayfada yoktu. Planın "yerel aranır numara"
+  tanımı TELKODER'in BTK'ya Aralık 2020 başvurusunda aktarılıyor (telkoder.org.tr,
+  `Forseti-2020-12-24.pdf`; **ikincil kaynak**): ülkenin her yerinden aynı sayıda rakamla erişilen
+  numaralar, "Halen 444 XXXX olarak kullanılan 7 haneli" numaralar. Aynı başvuruda 444 XXXX'in
+  coğrafi numara kapsamında olduğu görüşü TELKODER'in iddiasıdır, BTK kararı değildir.
+- BTK "Coğrafi Numaralar" sayfası 2, 3, 4 ile başlayanları coğrafi sayıyor, 444'ten söz etmiyor.
+- İngilizce Vikipedi "+90" maddesi: ülke içinde 7 hane, yurt dışından `+90 444 XX XX`
+  (**ikincil, doğrulanmadı**).
+
+**Etiket: fiilî uygulama** (§4.1 Sınır durumu 4): 7 hane ve plan sınıfı ikincil kaynaklarla
+tutarlı, yürürlükteki plan metnine ulaşılamadı. Gerçek değeri reddetmek pahalı olduğu için gevşek
+taraf: 444 XXXX geçerli sayılır.
+
+**Çekirdeğe girerse etkilenenler (ölçüldü ya da kod okumasından hesaplandı):**
+
+- `mask.phone` stored'dan 10 hane varsayıyor (`core.slice(8)`). 7 haneli `+904441234` için
+  maske `+90 4** *** ** ` çıkar (son iki hane boş; hesapla, bugün `—` dönüyor, ölçüldü).
+- `phone` `display` formülü 10 haneli; 7 haneli çekirdekte `+90 (444) 123 4 ` verirdi. Tüketicinin
+  `444 12 34` biçimi için ayrı bir dal gerekir.
+- GHS-Panel `phoneGuard` bugün 444'ü reddediyor; sonra kabul eder. `phoneStored` yeni uzunlukta bir
+  değer yazar. GHS-Panel'in telefon veri göçü betiği (`20260824141846_telefon_standart_veri_gocu.sql`)
+  10 haneli desenlerle yazılmış; bir `CHECK` kısıtı olup olmadığı **ölçülmedi**.
+- `whatsapp()` bugün `''` döner ve 444 `special` olunca da `''` döner (yalnız `mobile`'a link).
+- `PhoneKind` birliğine yeni üye eklemek `switch` yazan tüketiciyi kırar; `special` yeniden kullanılırsa
+  kod yorumundaki tanım ("8, 9 ile başlayan") 444'ü de kapsayacak biçimde değişir. BTK plan sınıfı
+  "yerel aranır"dır; `special` bir adlandırma tercihidir.
+
+**`stored: "+904441234"` değerlendirmesi.** `stored`'ın `+90` ile başladığını varsayan kod
+444'te de çalışır; tüketicinin beklentisi de bu. Karşılığı: 13 karakterlik sabit uzunluk varsayımı kalkar ve gerçek E.164 uygunluğu doğrulanmadı
+(Vikipedi destekliyor, plan metni okunamadı). Alternatif `stored: "4441234"` (ulusal biçim, `+90`'sız)
+E.164 sanılmaz ama `+90` varsayan her kodu bozar. Öneri: `+904441234`, `display: "444 12 34"`,
+`kind: 'special'`; uygulamadan önce Ek-A1 aslı okunur.
+
+#### 6. Tüketicinin kabul testleri, hangisi nereye düşer
+
+| Beklenen | Nerede sağlanır |
+|---|---|
+| `ÖRNEK AMBALAJ SAN.VE TİC.LTD.ŞTİ` → `Örnek Ambalaj San. ve Tic. Ltd. Şti.` (ya da `Ltd.Şti.`) | `company().stored`, 52A; boşluk 52E'ye bağlı |
+| `DENEME GIDA SANAYI VE TICARET A.S.` → `Deneme Gıda San. ve Tic. A.Ş.` | iki adım: `company().stored` = `Deneme Gıda Sanayi ve Ticaret A.Ş.` (52A, 52C), sonra `abbreviationSteps(...).at(-1)` (zaten var, ölçüldü) |
+| `name("ALI IHSAN YILMAZ")` → `Ali İhsan Yılmaz` | **çekirdekte olamaz**: sözlük olmadan çözülemez. 52B ayrı işleviyle, sözlük verilerek |
+| `phone("444 12 34")` → `{ valid: true, kind: "special", stored: "+904441234", display: "444 12 34" }` | `phone`, 52D, MAJOR |
+| `I` çözülemezse şüpheli bildirilsin | 52B'nin ayrı işlevi; `title`/`name`/`company` varsayılanı değişmez |
+
+#### 7. Sahip kararı gerekenler
+
+1. **52C: `A.S`, `LTD STI`, `SANAYI`/`TICARET` tanıma, 46B'ye ek kapsam.** (1) Evet **(önerilen)**:
+   MAJOR paketine girer, tüketicinin yerel düzenli ifadeleri düşer. (2) Hayır: tüketici yerel yamayı tutar,
+   çekirdekte `DENEME GIDA SANAYI VE TICARET A.S.` bozuk çıkmaya devam eder.
+2. **52D: 444.** (1) Kabul, MAJOR paketinde, `+904441234` / `444 12 34` / `special`, `mask.phone` ve
+   `display` için 7 haneli dal, uygulamadan önce Ek-A1 aslı okunur **(önerilen)**: Furkan'ın yaması düşer,
+   `mask.phone` bozulmaz. (2) Kabul, `stored: "4441234"`: E.164 sanılmaz ama `+90` varsayan kod bozulur.
+   (3) Red: tüketici yerel yamayı tutar, 444 çekirdekte geçersiz kalır.
+3. **52E: `Ltd.Şti.` yazımı.** (1) `Ltd. Şti.` boşluklu, `company()` ve 46A birlikte, MAJOR'da **(önerilen)**:
+   46A'nın öteki çok kelimeli kısaltmaları (`Gn. Md.`, `Bld. Bşk.`) boşluklu, yalnız bu çift bitişik; Furkan'ın
+   verisi de boşluklu; ama sahibin 46A örneğini (`… Ltd.Şti.`) değiştirir. (2) `Ltd.Şti.` kalsın: 46A kararı
+   korunur, Furkan boşluk yamasını tutar.
+4. **52B: büyük harfte `I` çözümü.** (1) Ertele **(önerilen)**: çekirdek bugünkü varsayılanı korur, tüketici
+   yerel kodu tutar, yeniden başvuru koşulu yukarıda. (2) Ayrı işlev olarak kabul (MINOR, eklemeli,
+   `title`/`name`/`company` değişmez, sözlük tüketicide): Furkan'ın 10 satırlık eşleştirmesi çekirdeğe
+   gelir; tek tüketiciyle ve tasarım oturmadan, sürüm kapısını bekleyen bir madde ekler.
+5. **`company().display` ne olsun (52A yeniden yazımında).** (1) `display === stored`, kısaltma yalnız
+   `abbreviationSteps` **(önerilen)**: kısaltma kararı çağırana kalır. (2) `display` = en kısa adım:
+   çekirdek genişlik politikasını üstlenir, 46A'nın ilkesini bozar.
+6. **52F, 52G, 52H red onayı.** (1) Üçü de red **(önerilen)**: sözlük, müşteri ve SQL çekirdeğe girmez.
+   (2) Birini yeniden aç: hangisi olduğu ve yeni olgu belirtilir.
+
+#### Sahip kararı (2026-11-29): hepsi önerilen
+
+1. 52C kabul; 46B'ye eklendi (`A.S` → `A.Ş.`, `LTD STI` → `Ltd.Şti.`/`Ltd. Şti.`, `SANAYI`/`TICARET`).
+2. 52D kabul: `stored: "+904441234"`, `display: "444 12 34"`, `kind: 'special'`. Etiket fiilî uygulama.
+   Uygulamadan önce BTK Ek-A1 aslı denenir (Yazılım Müdürü). `mask.phone` ve `display` için 7 haneli dal.
+3. 52E kabul: boşluklu `Ltd. Şti.`. 46A'nın `abbreviationSteps` çıktısı da 5.0.0'da buna geçer
+   (sahibin 46A örneği `Ltd.Şti.` bilerek değiştirildi; sahip kararı, emsal değildir).
+4. 52B ertelendi (red). Yeniden başvuru koşulu yukarıdaki "(b) neden ertelendi önerisi" paragrafındadır:
+   ikinci tüketicide ölçülmüş ihtiyaç ve tüketicinin çözüm oranı. Tüketicinin `name("ALI IHSAN YILMAZ")` →
+   `Ali İhsan Yılmaz` kabul testi çekirdekte geçmez; yerel yamada kalır.
+5. `company().display === stored`; kısaltma çağıranın işidir (`abbreviationSteps`).
+6. 52F, 52G, 52H red onaylandı.
+7. Paket: 5.0.0 şimdi açılıyor: 46B (TB-015 beş düzeltme) + 52A/C/D/E + TB-013 adım 2 tek sürümde (`AI-RULES §4.3`).
+   Durum tablosunda bu satırlar `sonraki MAJOR`; sürüm numarasını Yazılım/Belge Müdürü 5.0.0 yapar.
+
+**Furkan'a iletilecek (Genel Müdür):** yerel yama `KISAYOL (TB-002)` olarak
+kalır; çekirdek sürümünü beklemeden çalışıyor. Kabul testlerinde `name("ALI IHSAN YILMAZ")` çekirdek
+testi olamaz.
+
+**Ölçülmedi.** Furkan'ın 256 kaydı ve "46 unvan, 30 ad" sayısı (tüketici beyanı); Ek-A1'in aslı;
+Ticaret Unvanları Hakkında Tebliğ'in aslı (yalnız aktarım); `Ltd. Şti.` ile `Ltd.Şti.` yazımının gerçek
+veride payı; GHS-Panel'de 444 için veritabanı kısıtı; Furkan'ın yerel kodunun 8 girdi dışındaki doğruluğu.
+
 ### Talep #19 — taksit planı ve zaman ağırlıklı bakiye (madde 51, madde 9'un yeniden başvurusu)
 
 **Kaynak.** SNN-Proje-ve-Nakit-Akış ("Nakit"), 2026-10-18; sahip aracılığıyla, issue açılmadı.
@@ -1235,6 +1470,26 @@ Boş kalıbı uzunluk denetimi zaten eliyor.
 İhale'den farklar: `Bulv.` → `Bul.`, `Sk.` → `Sok.` (TDK); büyük harfte `I` toleransı; OSB, T.C.,
 `Limited Şirketi` ve şirket sektör kelimeleri eklendi; `Hizmetleri` → `Hiz.` aynı.
 
+#### 46B — üçüncü proje kanıtı (2026-11-29, talep #20, madde 52)
+
+Kayıtta düzeltme ihtiyacı üçüncü projede çıktı: Furkan-Ambalaj-Teklif, firmanın Excel'inden
+256 müşteriyi veritabanına aktarırken `company()`'yi çağırdı. Üç tüketici şimdi aynı yerde:
+GHS-Panel (çağırıyor, `.stored` dekont adı), Proje-Nakit (yerel kopya, kayıtta kısaltıyor),
+Furkan (çağırıyor ve çıktıyı yerelde onarıyor, TB-002). Furkan'dan gelen yeni olgular:
+
+- **Bitişik yazım istisna değil, baskın biçim.** Excel kökenli adlarda `SAN.VE TİC.LTD.ŞTİ`
+  olağan yazımdır. Bugünkü çıktı `San.ve Tic.ltd.şti` ölçüldü (madde 52 bölümü). TB-015 çözüm
+  yönü (3) bu yüzden önceliklidir.
+- **Girdi çoğu zaman zaten kısaltılmış.** Tam unvan elde yok; açmak 46D'dir (ertelendi). Bu girdide
+  "`stored` tam unvanı tutar" ilkesi (TB-015 yön 1) `stored`'ı kısa yazımla bırakır: çelişki yok,
+  ayrıntı madde 52 bölümü 3. başlıkta.
+- **ASCII yazım:** `A.S.`, `LTD STI`, `SANAYI`, `TICARET`. TB-015'in beş düzeltmesinde yoktu;
+  madde 52C ek kapsam olarak eklendi (sahip kararı 2026-11-29).
+- **`Ltd.Şti.` yazımı** tüketicinin verisiyle çatışıyor (madde 52E, sahip kararı).
+
+TB-015 notu `docs/teknik-borc.md`'dedir ve Yazılım Müdürü'nün dosyasıdır; bu kayıt oraya
+işlenmedi (DURUM'da "Bekleyen").
+
 ### Madde 45 — `yeniKayit` → `newRegistration`, iki adımda (TB-013)
 
 **Neden iki adım.** Alan genel API'dir; doğrudan yeniden adlandırmak MAJOR ister (§4.0).
@@ -1532,3 +1787,4 @@ yazılmıştır.
 | #17 | 15 Ekim 2026 | SNN-UI: `fmtDecimalGrouped` eksi işareti (issue #59) | 4.3.0 → 4.4.0 |
 | #18 | 15 Ekim 2026 | SNN-UI: para birimsiz kısaltma (issue #60) | 4.3.0 → 4.4.0 |
 | #19 | 18 Ekim 2026 | Nakit Akış (Portföy ölçüldü): taksit planı, adat (issue yok) | 4.3.0 → 4.4.0 |
+| #20 | 27 Kasım 2026 | Furkan-Ambalaj-Teklif: veri standardı (S35, TB-002); unvan, kişi adı, telefon; 46B'ye üçüncü proje kanıtı (issue yok, sözlü) | 4.4.0 → sonraki MAJOR (5.0.0) |
