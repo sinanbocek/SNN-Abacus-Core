@@ -53,7 +53,8 @@ export function iban(s: string): string {
 /**
  * TR cep telefonu maskeleme (ABACUS-SPEC §3.8).
  * Biçim: "+90 5** *** ** 67" (Ülke kodu +90, ilk hane ve son 2 hane açık).
- * Cep, sabit hat ve 850/800 numaraları aynı biçimle maskelenir.
+ * Cep, sabit hat ve 850/800 numaraları aynı biçimle maskelenir; 7 haneli 444 XX XX
+ * numarası "+90 4** ** 34" olur (madde 52D).
  * Girdi text.phone ile normalize edilir; geçersiz numarada "—" döner.
  */
 export function phone(s: string): string {
@@ -61,8 +62,8 @@ export function phone(s: string): string {
   const norm = normPhone(s);
   if (!norm.valid) return '—';
 
-  const core = norm.stored.slice(3); // 10 haneli numara
+  const core = norm.stored.slice(3); // 10 haneli numara ya da 7 haneli 444 XX XX
   const first = core.slice(0, 1);
-  const last2 = core.slice(8);
-  return `+90 ${first}** *** ** ${last2}`;
+  const last2 = core.slice(-2);
+  return core.length === 7 ? `+90 ${first}** ** ${last2}` : `+90 ${first}** *** ** ${last2}`;
 }

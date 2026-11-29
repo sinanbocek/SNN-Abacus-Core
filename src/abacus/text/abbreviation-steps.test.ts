@@ -49,9 +49,9 @@ describe('text.abbreviationSteps', () => {
     expect(last('Karayolları Genel Müdürlüğü 3. Bölge Müdürlüğü')).toBe('Karayolları Gn. Md. 3. Bölge Md.');
   });
 
-  it('şirket unvanı: Limited Şirketi bitişik Ltd.Şti. olur', () => {
+  it('şirket unvanı: Limited Şirketi boşluklu Ltd. Şti. olur (52E, 5.0.0)', () => {
     expect(last('TYC Grup Yapı Peyzaj Orman Ürünleri Limited Şirketi')).toBe(
-      'TYC Grup Yapı Peyzaj Orman Ürünleri Ltd.Şti.',
+      'TYC Grup Yapı Peyzaj Orman Ürünleri Ltd. Şti.',
     );
   });
 
@@ -60,7 +60,7 @@ describe('text.abbreviationSteps', () => {
       'Örnek İnş. Taah. San. ve Tic. A.Ş.',
     );
     expect(last('ÖRNEK MAKİNA MÜHENDİSLİK DANIŞMANLIK NAKLİYAT İTHALAT İHRACAT PAZARLAMA LİMİTED ŞİRKETİ')).toBe(
-      'ÖRNEK MAK. MÜH. DAN. NAK. İTH. İHR. PAZ. LTD.ŞTİ.',
+      'ÖRNEK MAK. MÜH. DAN. NAK. İTH. İHR. PAZ. LTD. ŞTİ.',
     );
   });
 

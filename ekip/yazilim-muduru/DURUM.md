@@ -1,16 +1,15 @@
 # Yazılım Müdürü: durum
 
-Son güncelleme: 2026-11-26 (MIGRATION-v4.md pakete eklendi)
+Son güncelleme: 2026-11-29 (5.0.0 kod kısmı yapıldı, commit yok)
 
 ## Açık
 
+- 2026-11-29: 5.0.0 kodu hazır, dal `feat/v5-kod` (0869af8 üstünde), commit yok: 46B (TB-015 beş düzeltme), 52A, 52C, 52D, 52E, TB-013 adım 2. TB-015 ve TB-013 arşive taşındı. Kapı dört komut yeşil (1477 test). Sürüm numarası değişmedi (Belge Müdürü). Belge Müdürü'ne kalan: `MIGRATION-v5.md`, `SNN-ABACUS-CORE-MOTOR-DETAYLARI.md` (satır ~960-962 TYC, 994 yeniKayit, 1066-1068 company örnekleri, 1321 444 "kapsam dışı"), `ABACUS-SPEC.md`'de 444 ve company notu varsa.
+- 2026-11-29: GHS-Panel göç ölçümü (TB-013: 6 kaynak, TB-015: `.stored`) 2026-09-24 tarihli, 5.0.0 öncesi yeniden ölçülmeli.
+- Sahip kararı gereken küçük nokta: `company('ABC İNŞAAT')` → `Abc İnşaat` (ünlü içeren büyük harf dizisi kelime sayılır); `Limited Şirketi`/`Anonim Şirketi` `stored`'da tam kalır (kısaltma abbreviationSteps'te).
 - 2026-11-26: `package.json` `files` listesine `MIGRATION-v4.md` eklendi; kilit testi `src/abacus/docs-claims.test.ts:818` (kökteki her `MIGRATION-v*.md` listede olmalı). Birleşmedi, commit yok. Tüketiciye ancak sonraki sürüm etiketiyle ulaşır.
-- TB-013 adım 2: `PlateResult.yeniKayit` alanını ve `.snn-kod-dili.json` istisnasını sil. Sonraki MAJOR'da. Kaynak: `docs/teknik-borc.md`. Alan `src/abacus/text/index.ts` içinde duruyor (2026-11-08).
-- TB-015: `text.company()` beş düzeltme, her biri önce kırmızı test. Sonraki MAJOR'da, TB-013 adım 2 ile birlikte. Kaynak: `docs/teknik-borc.md`, madde 46B.
 - 2026-11-10: vitest, @vitest/mocker, @vitest/coverage-v8 4.1.12 birleşti (PR #73); vite 8.3.5 (PR #69) birleşti.
 - GitHub güvenlik uyarıları: 1 açık: minimatch (#13), TB-016 kaydına bağlı (ölçüm 2026-11-10 13:46 UTC).
-- (durumu belirsiz) TB-013 etkisi: GHS-Panel'de 6 kaynak, 3 test satırı. Ölçüm 2026-09-24 tarihli; 5.0.0 öncesi yeniden ölçülmeli.
-- (durumu belirsiz) TB-015 etkisi: çekirdek dışında yalnız GHS-Panel çağırıyor. Ölçüm 2026-09-24 tarihli; 5.0.0 öncesi yeniden ölçülmeli.
 
 ## Sahip kararı bekleyen
 

@@ -19,10 +19,6 @@
     {
       "name": "YENI_KAYIT_HARFLERI",
       "reason": "Türkiye tescil plakasında yeni kayıt teamülü harfleri; 'yeni kayıt' resmî teamül adı. Dayanak: GERI-BILDIRIM-KAYDI.md madde 17 (sahip kararıyla istisna). TB-012."
-    },
-    {
-      "name": "yeniKayit",
-      "reason": "GEÇİŞ İSTİSNASI — kalıcı değil. `PlateResult.yeniKayit` GENEL API alanıdır; çevirmek kırıcı sürüm gerektirir (AI-RULES §4.0). TB-013 adım 1 yapıldı: İngilizce karşılığı `newRegistration` yanına eklendi, `yeniKayit` @deprecated. Bir sonraki MAJOR sürümde alan ve bu satır SİLİNİR. İstisna dil gerekçesiyle değil, sürüm disipliniyle verildi."
     }
   ]
 }

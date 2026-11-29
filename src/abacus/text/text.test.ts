@@ -180,7 +180,7 @@ describe('ABACUS text.lower, upper, title Türkçe harf motoru', () => {
       expect(title('ışık deniz')).toBe('Işık Deniz');
       expect(title('abc san ve tic')).toBe('Abc San ve Tic');
       expect(title('ve abc')).toBe('Ve Abc');
-      expect(title('tyc grup')).toBe('TYC Grup');
+      expect(title('tyc grup')).toBe('Tyc Grup');
       expect(title('çelik metal')).toBe('Çelik Metal');
     });
   });
@@ -317,16 +317,16 @@ describe('ABACUS text.name ve company normalizasyonu (motor kapanışı)', () =>
   describe('company (firma unvanı normalizasyonu)', () => {
     it('firma unvanlarındaki unvan kısaltmalarını standart formlarına dönüştürür', () => {
       const c1 = company('abc sanayi ve ticaret limited şirketi');
-      expect(c1.stored).toBe('Abc San. ve Tic. Ltd.Şti.');
-      expect(c1.display).toBe('Abc San. ve Tic. Ltd.Şti.');
+      expect(c1.stored).toBe('Abc Sanayi ve Ticaret Limited Şirketi');
+      expect(c1.display).toBe('Abc Sanayi ve Ticaret Limited Şirketi');
       expect(c1.valid).toBe(true);
 
       const c2 = company('xyz inşaat anonim şirketi');
-      expect(c2.stored).toBe('Xyz İnş. A.Ş.');
+      expect(c2.stored).toBe('Xyz İnşaat Anonim Şirketi');
       expect(c2.valid).toBe(true);
 
       const c3 = company('deniz ithalat ihracat ltd şti');
-      expect(c3.stored).toBe('Deniz İth. İhr. Ltd.Şti.');
+      expect(c3.stored).toBe('Deniz İthalat İhracat Ltd. Şti.');
       expect(c3.valid).toBe(true);
 
       const c4 = company('öz san. tic. a.ş.');
@@ -334,7 +334,7 @@ describe('ABACUS text.name ve company normalizasyonu (motor kapanışı)', () =>
       expect(c4.valid).toBe(true);
 
       const c5 = company('tyc grup pazarlama');
-      expect(c5.stored).toBe('TYC Grup Paz.');
+      expect(c5.stored).toBe('Tyc Grup Pazarlama');
       expect(c5.valid).toBe(true);
 
       const c6 = company('');

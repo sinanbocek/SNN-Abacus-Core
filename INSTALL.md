@@ -9,7 +9,7 @@ Bu rehber, **ABACUS Engine** (`@snn/abacus-core`) çekirdek motorunu herhangi bi
 Projelerinizin kök dizininde aşağıdaki komutu çalıştırarak `@snn/abacus-core` paketini doğrudan GitHub deposundan kurun:
 
 ```bash
-npm install github:sinanbocek/SNN-Abacus-Core#semver:^4.4.0
+npm install github:sinanbocek/SNN-Abacus-Core#semver:^5.0.0
 ```
 
 > 💡 **Bağımlılık Notu:** Paket, hassas matematiksel işlemler için gereken `decimal.js` bağımlılığını otomatik olarak indirip projenize bağlar. Ekstra bir `decimal.js` kurulumu gerekmez.
@@ -145,7 +145,7 @@ console.log(text.plate('34yk').newRegistration);   // true  — tescili yapılma
 ⚠️ Plaka harf/rakam grupları yönetmelikte yazılı değildir (KTY Madde 55, 4/11/2025'te
 kaldırıldı); kurallar fiilî uygulamadan derlenmiştir ve rakam grubu gevşektir.
 "Plakası çıktı mı?" kararını metinden değil `newRegistration` bayrağından verin. Eski adı
-`yeniKayit` v4 boyunca aynı değeri taşır ama eskidi; bir sonraki ana sürümde kaldırılacak.
+Eski adı `yeniKayit` 5.0.0'da silindi; yalnız `newRegistration` vardır.
 
 ### Yüzde işareti — renkle anlatılan arayüzler
 
@@ -167,21 +167,21 @@ bu, güvenli güncellemelerin otomatik gelmesini, kırıcı olanların gelmemesi
 
 | Çekirdekte çıkan | Örnek | Tüketiciye ne olur |
 |---|---|---|
-| **Yama** (patch) | 4.4.0 → 4.4.1 | **otomatik gelir** |
-| **Ek özellik** (minor) | 4.4.0 → 4.5.0 | **otomatik gelir** |
-| **Kırıcı** (major) | 4.x → 5.0.0 | **GELMEZ** — `package.json` elle değiştirilir |
+| **Yama** (patch) | 5.0.0 → 5.0.1 | **otomatik gelir** |
+| **Ek özellik** (minor) | 5.0.0 → 5.1.0 | **otomatik gelir** |
+| **Kırıcı** (major) | 5.x → 6.0.0 | **GELMEZ** — `package.json` elle değiştirilir |
 
 ### Bağlanma biçimleri
 
 ```jsonc
 // ÖNERİLEN — minor ve yamalar otomatik, major asla
-"@snn/abacus-core": "github:sinanbocek/SNN-Abacus-Core#semver:^4.4.0"
+"@snn/abacus-core": "github:sinanbocek/SNN-Abacus-Core#semver:^5.0.0"
 
 // Yalnız yama otomatik (daha muhafazakâr)
-"@snn/abacus-core": "github:sinanbocek/SNN-Abacus-Core#semver:~4.4.0"
+"@snn/abacus-core": "github:sinanbocek/SNN-Abacus-Core#semver:~5.0.0"
 
 // Tam sabit — hiçbir güncelleme gelmez
-"@snn/abacus-core": "github:sinanbocek/SNN-Abacus-Core#v4.4.0"
+"@snn/abacus-core": "github:sinanbocek/SNN-Abacus-Core#v5.0.0"
 ```
 
 > Doğrulandı (2026-08-30): `^2.0.0` aralığı 2.1.0'a çözülür, `~2.0.0` ve
@@ -203,7 +203,7 @@ yeşilse birleştirilir. Otomatik ama körü körüne değil.
 
 Otomatik gelmez ve gelmemelidir. Geçiş için `MIGRATION-*.md` belgesi okunur,
 pin elle yükseltilir, projenin testleri çalıştırılır.
-v3.x → v4.0.0 için: [MIGRATION-v4.md](MIGRATION-v4.md) · v2.x → v3.0.0 için: [MIGRATION-v3.md](MIGRATION-v3.md) · v1.1.0 → v2.0.0 için: [MIGRATION-v2.md](MIGRATION-v2.md).
+v4.x → v5.0.0 için: [MIGRATION-v5.md](MIGRATION-v5.md) · v3.x → v4.0.0 için: [MIGRATION-v4.md](MIGRATION-v4.md) · v2.x → v3.0.0 için: [MIGRATION-v3.md](MIGRATION-v3.md) · v1.1.0 → v2.0.0 için: [MIGRATION-v2.md](MIGRATION-v2.md).
 
 ---
 
