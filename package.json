@@ -1,6 +1,6 @@
 {
   "name": "@snn/abacus-core",
-  "version": "4.4.0",
+  "version": "5.0.0",
   "description": "ABACUS Engine — Finansal ve Kurumsal Hesaplama & Biçimlendirme Referans Çekirdeği (SSOT)",
   "type": "module",
   "sideEffects": false,
@@ -26,6 +26,7 @@
     "MIGRATION-v2.md",
     "MIGRATION-v3.md",
     "MIGRATION-v4.md",
+    "MIGRATION-v5.md",
     "ABACUS-SPEC.md",
     "AI-RULES.md",
     "SNN-ABACUS-CORE-MOTOR-DETAYLARI.md",

@@ -4,10 +4,11 @@ Bu projedeki tüm önemli değişiklikler bu dosyada belgelenir.
 Format [Keep a Changelog](https://keepachangelog.com/tr/) temellidir;
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
-## [Yayınlanmamış] — 5.0.0 adayı
+## [5.0.0] - 2026-11-29
 
 > Toplu MAJOR paketi (`AI-RULES §4.3`). Karar: [`GERI-BILDIRIM-KAYDI.md`](GERI-BILDIRIM-KAYDI.md) madde 46B
-> (TB-015), madde 52A/52C/52D/52E (talep #20) ve TB-013 adım 2 (madde 45). Sürüm başlığını Belge Müdürü koyar.
+> (TB-015), madde 52A/52C/52D/52E (talep #20) ve TB-013 adım 2 (madde 45).
+> **Geçiş rehberi:** [`MIGRATION-v5.md`](MIGRATION-v5.md).
 > **Tüketici notu:** GHS-Panel `text.company(...).stored` değerini kullanıyor
 > (`src/infrastructure/documentReader/bankReceipt/fields.ts`, dekont adları): aşağıdaki
 > `company` değişikliklerinin hepsi onun gördüğü çıktıyı değiştirir.
@@ -35,6 +36,20 @@ sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar
 
 Değişmeyenler (testle çivili): `title`/`name`/`company` içinde `I` davranışı (`ALI IHSAN YILMAZ` hâlâ
 `Alı Ihsan Yılmaz`, madde 52B ertelendi); 0850 numaraları; 10 haneli telefonlar.
+
+### Tüketiciye söz
+
+- **GHS-Panel:** `text.company(...).stored` artık tam unvandır (`Ltd.Şti.` değil `Limited Şirketi`).
+  Kısa ad gerekiyorsa `text.abbreviationSteps(stored).pop()`. `text.plate(...).yeniKayit` kalktı:
+  `newRegistration` kullanılır (kaynak 6, test 3 satır; yerleri `MIGRATION-v5.md` listeler).
+- **Furkan-Ambalaj-Teklif:** unvan ve 444 için yerel ön düzeltmeler (`KISAYOL TB-002`) silinebilir;
+  `text.company` ve `text.phone` aynı sonucu verir. `name("ALI IHSAN YILMAZ")` için `I` çözümü
+  yerelde **kalır** (madde 52B ertelendi; çekirdekte hâlâ `Alı Ihsan Yılmaz`).
+- **444 numaraları:** `text.phone('444 12 34')` artık geçerli (`kind: 'special'`); isteyen tüketici
+  kendi reddini kaldırıp çekirdeğe bırakabilir.
+- Bilinen sınır: tamamen büyük harfli girdide ünlü içeren harf dizisi (`ABC`) kısaltma sayılmaz,
+  `Abc` yazılır; çekirdek tahmin etmez (madde 44C). Ünlüsüz diziler (`THY`, `PTT`) ve `T.C.` korunur.
+  `Limited Şirketi` ve `Anonim Şirketi` `stored` içinde tam kalır.
 
 ## [4.4.0] - 2026-10-18
 

@@ -8,7 +8,7 @@
 > **karar vermek** için önce [KILAVUZ.md](KILAVUZ.md). Kenar durumları, sürüm geçmişi ve
 > tasarım gerekçeleri için bu belge. Bağlayıcı kurallar için [ABACUS-SPEC.md](ABACUS-SPEC.md).
 >
-> **Sürüm:** v4.4 serisi · **Kod dili:** İngilizce · **Bağımlılık:** yalnız `decimal.js` (yalnız `math` içinde)
+> **Sürüm:** v5.0 serisi · **Kod dili:** İngilizce · **Bağımlılık:** yalnız `decimal.js` (yalnız `math` içinde)
 
 ---
 
@@ -957,9 +957,9 @@ Geçersizde `stored`/`display` boş, `valid: false`, `raw` korunur.
 Eksi/virgül/nokta da silinir; para kutusu için `money.formatGroupedInput` + `money.parseNumber`.
 Geçersiz `maxLength` (negatif, ondalıklı, güvenli tam sayı dışı) → `'—'`. Karar: madde 33.
 **`title(str): string`** — Başlık biçimi + istisna sözlüğü. Bağlaçlar (ve/ile/veya...) küçük
-(ama ilk kelimeyse büyük), kısaltmalar (TYC/A.Ş.) korunur. Örnek: `title('ahmet yılmaz') → "Ahmet Yılmaz"`
+(ama ilk kelimeyse büyük), kısaltmalar (A.Ş., T.C.) korunur. Örnek: `title('ahmet yılmaz') → "Ahmet Yılmaz"`
 · `title('iSTANBUL') → "İstanbul"` · `title('abc san ve tic') → "Abc San ve Tic"` · `title('ve abc') → "Ve Abc"`
-· `title('tyc grup') → "TYC Grup"`.
+· `title('tyc grup') → "Tyc Grup"` (v5.0.0: `TYC` korunan listeden çıktı).
 
 ### `searchKey(value: string | null | undefined): string`  — ARAMA ANAHTARI
 Metni aramada karşılaştırılabilir bir anahtara çevirir. `lower` Türkçe-doğrudur
@@ -992,7 +992,7 @@ Geçersiz (`phone('123')`): boş stored/display, `valid: false`.
 
 **`plate(raw): PlateResult`** — Türkiye tescil plakası normalizasyonu (v2.8.0).
 `PlateResult` = `NormalizeResult` + **`newRegistration: boolean`** (v4.4.0). Eski adı `yeniKayit`
-aynı değeri taşır, `@deprecated` işaretlidir ve bir sonraki MAJOR sürümde kaldırılacak (TB-013).
+v5.0.0'da silindi (TB-013 adım 2); geçiş: [MIGRATION-v5.md](MIGRATION-v5.md).
 `stored` boşluksuz (`34ABC23` — veritabanı, eşsizlik, arama), `display` gruplu (`34 ABC 23` — kullanıcı).
 
 | Girdi | `display` | `stored` | `valid` | `newRegistration` |
@@ -1062,10 +1062,17 @@ Karar gerekçesi: [`GERI-BILDIRIM-KAYDI.md`](GERI-BILDIRIM-KAYDI.md).
 **`name(raw): NormalizeResult`** — boşluk temizleme + `title` casing. Örnek: `name('  MEHMET   ali  ÖZ ').stored → "Mehmet Ali Öz"`
 · `name('ışık deniz').stored → "Işık Deniz"` · `name('').valid → false`.
 
-**`company(raw): NormalizeResult`** — firma unvanı + kısaltma sözlüğü (sanayi→San., ticaret→Tic.,
-limited şirketi→Ltd.Şti., anonim şirketi→A.Ş., inşaat→İnş., ithalat→İth., pazarlama→Paz.).
-Örnek: `company('abc sanayi ve ticaret limited şirketi').stored → "Abc San. ve Tic. Ltd.Şti."`
-· `company('xyz inşaat anonim şirketi').stored → "Xyz İnş. A.Ş."` · `company('tyc grup pazarlama').stored → "TYC Grup Paz."`.
+**`company(raw): NormalizeResult`** — firma unvanı; **tam unvanı saklar** (v5.0.0), kelimeyi kısaltmaz.
+Boşluğu, harf düzenini ve şirket ekinin yazımını düzeltir (`A.Ş.`, `Ltd. Şti.`); `display` her zaman
+`stored` ile aynıdır. Yazılmış kısaltma (`SAN.`, `TİC.`) korunur ama açılmaz; bitişik yazım parçalanır
+(`SAN.VE TİC.LTD.ŞTİ` → `San. ve Tic. Ltd. Şti.`); ASCII yazım tanınır (`A.S` → `A.Ş.`, `LTD STI` → `Ltd. Şti.`,
+`SANAYI`/`TICARET`). `Sanayi`/`Ticaret` yalnız unvan sonundaki ek dizisinde ele alınır. `T.C.` ve ünlüsüz
+büyük harf dizisi (`THY`, `PTT`) korunur; ünlü içeren (`ABC`) kelime sayılır → `Abc` (çekirdek tahmin etmez, madde 44C).
+Kısa gösterim çağıranın işidir: `abbreviationSteps(stored).pop()`.
+Örnek: `company('abc sanayi ve ticaret limited şirketi').stored → "Abc Sanayi ve Ticaret Limited Şirketi"`
+· `company('xyz inşaat anonim şirketi').stored → "Xyz İnşaat Anonim Şirketi"` · `company('tyc grup pazarlama').stored → "Tyc Grup Pazarlama"`
+· `company('ÖRNEK AMBALAJ SAN.VE TİC.LTD.ŞTİ').stored → "Örnek Ambalaj San. ve Tic. Ltd. Şti."`
+· `abbreviationSteps('Abc Sanayi ve Ticaret Limited Şirketi').pop() → "Abc San. ve Tic. Ltd. Şti."`.
 
 ### `numberToWords(n: number, opts?: { spaced?: boolean }): string`
 Sayı → Türkçe yazı. "Bir düşme" kuralı: 100→Yüz, 1000→Bin, ama 1.000.000→BirMilyon.
@@ -1308,7 +1315,7 @@ fırlatıyordu). `dataSize(5242880, { digits: 1.5 }) → "—"`.
 | 8, 9 | coğrafi olmayan (850, 800) | `'special'` |
 | 0, 6, 7 | tahsissiz | — (geçersiz) |
 
-Kabul edilen girdi biçimleri: 10 hane · 11 hane `0` önekli · 12 hane `90` önekli.
+Kabul edilen girdi biçimleri: 10 hane · 11 hane `0` önekli · 12 hane `90` önekli. Ek olarak 7 haneli `444XXXX` (aşağıda).
 Geçersizde `{ stored:'', display:'', valid:false, kind:null }`.
 
 - `phone('02123334455')` → `{ stored:'+902123334455', display:'+90 (212) 333 44 55', kind:'landline' }`
@@ -1318,9 +1325,10 @@ Geçersizde `{ stored:'', display:'', valid:false, kind:null }`.
 - `mask.phone(...)` artık cep dışındaki geçerli numaraları da maskeler:
   `+90 2** *** ** 55`. Cep için çıktı değişmemiştir (`+90 5** *** ** 67`).
 
-**⚠️ Açık nokta:** 7 haneli `444XXXX` kurumsal servis numaraları **kapsam dışıdır**
-(bugün geçersiz döner). BTK'nın bu aralığa dair kuralı doğrulanmadığı için
-tahminle uygulanmamıştır.
+**444 numaraları (v5.0.0, madde 52D):** 7 haneli `444XXXX` geçerlidir: `phone('444 12 34')` →
+`{ stored:'+904441234', display:'444 12 34', kind:'special' }` (`4441234`, `0444 12 34`, `+90 444 12 34`
+de aynı). `whatsapp` boş döner; `mask.phone` `+90 4** ** 34` yazar. Etiket fiilî uygulamadır:
+BTK Ek-A1 aslına ulaşılamadı. 444 dışındaki 7 haneli numaralar ve hane sayısı yanlış `444…` girdileri hâlâ geçersizdir.
 
 ---
 
